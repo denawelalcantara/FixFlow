@@ -14,7 +14,6 @@ RUN install -d -o node -g node /data
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY package.json server.js ./
 COPY db/ ./db/
-COPY drizzle/ ./drizzle/
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

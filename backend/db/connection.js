@@ -11,6 +11,6 @@ export function openDatabase() {
   const sqlite = new Database(databasePath);
   sqlite.pragma("foreign_keys = ON");
   const db = drizzle(sqlite);
-  migrate(db, { migrationsFolder: join(import.meta.dirname, "..", "drizzle") });
+  migrate(db, { migrationsFolder: join(import.meta.dirname, "drizzle") });
   return db;
 }
