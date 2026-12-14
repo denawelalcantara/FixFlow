@@ -17,3 +17,12 @@ local.properties
 .env
 debug.keystore
 .android-preview/
+/FixFlow-App/.idea/caches
+/FixFlow-App/.idea/libraries
+/FixFlow-App/.idea/modules.xml
+/FixFlow-App/.idea/workspace.xml
+/FixFlow-App/.idea/navEditor.xml
+/FixFlow-App/.idea/assetWizardSettings.xml
+/FixFlow-App/build
+/FixFlow-App/captures
+/FixFlow-App/my-upload-key.jks
