@@ -1,0 +1,21 @@
+{
+  "name": "fixflow-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "0.45.4",
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11"
+  }
+}
