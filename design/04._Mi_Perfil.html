@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixFlow — Mi perfil</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="dd93226da6558358===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F4C5C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCF5FF',
+        'on-primary-container': '#001F28',
+        'secondary': '#B54B09',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDE6',
+        'on-secondary-container': '#552100',
+        'background': '#F7F9FC',
+        'on-background': '#0B1C30',
+        'surface': '#F7F9FC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'surface-container-high': '#DCE9FF',
+        'on-surface': '#0B1C30',
+        'on-surface-variant': '#40484B',
+        'outline': '#6D7478',
+        'outline-variant': '#DCE4E7',
+        'error': '#BF0715',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000B',
+        'pending': '#9B4500',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#FFEDE5',
+        'on-pending-container': '#532200',
+        'accepted': '#1D4ED8',
+        'on-accepted': '#FFFFFF',
+        'accepted-container': '#EFEFFF',
+        'on-accepted-container': '#001551',
+        'in-progress': '#6D28D9',
+        'on-in-progress': '#FFFFFF',
+        'in-progress-container': '#F7EDFF',
+        'on-in-progress-container': '#250059',
+        'completed': '#006D30',
+        'on-completed': '#FFFFFF',
+        'completed-container': '#E6F9EC',
+        'on-completed-container': '#00210A',
+        'rejected': '#BF0715',
+        'on-rejected': '#FFFFFF',
+        'rejected-container': '#FFEDEA',
+        'on-rejected-container': '#410002',
+        'cancelled': '#475569',
+        'on-cancelled': '#FFFFFF',
+        'cancelled-container': '#F1F5F9',
+        'on-cancelled-container': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface flex flex-col pb-24">
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-lowest border-b border-outline-variant px-page-margin py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M10 12C10 9.79086 11.7909 8 14 8H28L23 16H17V21H25L20 29H14C11.7909 29 10 27.2091 10 25V12Z" fill="#FFFFFF"></path>
+            <circle cx="28" cy="28" r="5" fill="#FFEDE6"></circle>
+          </svg>
+        </div>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Mi perfil</h1>
+      </div>
+      <!-- Demo Account Switcher Pill -->
+      <button id="demo-switch-btn" type="button" onclick="toggleDemoAccount()" class="min-h-[36px] px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant text-primary font-label text-label-sm inline-flex items-center gap-1.5" title="Alternar cuenta de ejemplo">
+        <span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+        <span id="demo-switch-label">Ver Prestador</span>
+      </button>
+    </header>
+
+    <main class="px-page-margin py-5 flex flex-col gap-5">
+      <!-- Profile Identity Card -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant shadow-sm flex flex-col items-center text-center gap-3">
+        <div id="profile-avatar" class="w-20 h-20 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-headline-lg">
+          SM
+        </div>
+        <div class="flex flex-col items-center gap-1">
+          <h2 id="profile-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Sofía Mendoza Ríos</h2>
+          <span id="profile-role-badge" class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">person_search</span>
+            <span id="profile-role-text">Solicitante</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Account Details (Read-Only, no role switching) -->
+      <section class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-sm divide-y divide-outline-variant">
+        <div class="p-4 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant">mail</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Correo electrónico</span>
+            <span id="profile-email" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">sofia.mendoza@correo.com</span>
+          </div>
+        </div>
+
+        <div class="p-4 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant">verified_user</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Rol de la cuenta (solo lectura)</span>
+            <span id="profile-role-detail" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Solicitante — Necesito servicios</span>
+          </div>
+        </div>
+
+        <div class="p-4 flex items-center gap-3">
+          <span class="material-symbols-outlined text-[20px] text-on-surface-variant">calendar_today</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Fecha de registro</span>
+            <span id="profile-date" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">14 de agosto de 2026</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Support Link to States Showcase -->
+      <a href="../14-estados-modales/EstadosModales.html" class="bg-surface-container-lowest rounded-lg p-4 border border-outline-variant shadow-sm flex items-center justify-between hover:bg-surface-container-low">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-[20px] text-primary">layers</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Ver estados vacíos, carga y errores</span>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">chevron_right</span>
+      </a>
+
+      <!-- Logout Button -->
+      <button type="button" onclick="document.getElementById(&#39;logout-modal&#39;).showModal()" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="min-h-[48px] w-full px-5 py-3 rounded-md bg-error-container text-on-error-container inline-flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition-transform duration-tap-feedback">
+        <span class="material-symbols-outlined text-[20px]">logout</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Cerrar sesión</span>
+      </button>
+    </main>
+
+    <!-- Bottom Tab Bar (Dynamic by Role) -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-container-lowest border-t border-outline-variant px-2 py-1.5 grid grid-cols-4 z-30" aria-label="Navegación principal"></nav>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <dialog id="logout-modal" class="rounded-lg p-6 bg-surface-container-lowest border border-outline-variant shadow-xl max-w-[340px] w-[90%] backdrop:bg-on-surface/50">
+    <div class="flex flex-col gap-4">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">¿Cerrar sesión?</h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Tendrás que volver a ingresar con tu correo y contraseña.</p>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button type="button" onclick="document.getElementById(&#39;logout-modal&#39;).close()" class="min-h-[44px] px-4 py-2 rounded-md border border-outline-variant text-on-surface font-label text-label-lg">Cancelar</button>
+        <a href="../02-login/Login.html" class="min-h-[44px] px-4 py-2 rounded-md bg-error text-on-error font-label text-label-lg inline-flex items-center justify-center">Cerrar sesión</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    function getRole() {
+      try { return localStorage.getItem('fixflow_role') || 'REQUESTER'; } catch (e) { return 'REQUESTER'; }
+    }
+    function toggleDemoAccount() {
+      const next = getRole() === 'REQUESTER' ? 'SERVICE_PROVIDER' : 'REQUESTER';
+      try { localStorage.setItem('fixflow_role', next); } catch (e) {}
+      renderProfile();
+    }
+    function renderProfile() {
+      const role = getRole();
+      const isReq = role === 'REQUESTER';
+      document.getElementById('demo-switch-label').textContent = isReq ? 'Ver Prestador' : 'Ver Solicitante';
+      document.getElementById('profile-avatar').textContent = isReq ? 'SM' : 'CM';
+      document.getElementById('profile-name').textContent = isReq ? 'Sofía Mendoza Ríos' : 'Carlos Méndez Torres';
+      document.getElementById('profile-email').textContent = isReq ? 'sofia.mendoza@correo.com' : 'carlos.mendez@fixflow.mx';
+      document.getElementById('profile-role-text').textContent = isReq ? 'Solicitante' : 'Prestador';
+      document.getElementById('profile-role-detail').textContent = isReq ? 'Solicitante — Necesito servicios' : 'Prestador — Ofrezco servicios';
+      document.getElementById('profile-date').textContent = isReq ? '14 de agosto de 2026' : '02 de junio de 2026';
+
+      const nav = document.getElementById('bottom-nav');
+      const items = isReq
+        ? [
+            { label: 'Inicio', icon: 'home', href: '../13-inicio/InicioDashboard.html', active: false },
+            { label: 'Catálogo', icon: 'search', href: '../05-catalogo/CatalogoServicios.html', active: false },
+            { label: 'Solicitudes', icon: 'assignment', href: '../10-mis-solicitudes/MisSolicitudes.html', active: false },
+            { label: 'Perfil', icon: 'person', href: '../04-perfil/MiPerfil.html', active: true },
+          ]
+        : [
+            { label: 'Inicio', icon: 'home', href: '../13-inicio/InicioDashboard.html', active: false },
+            { label: 'Servicios', icon: 'build', href: '../07-mis-servicios/MisServicios.html', active: false },
+            { label: 'Recibidas', icon: 'inbox', href: '../11-solicitudes-recibidas/SolicitudesRecibidas.html', active: false },
+            { label: 'Perfil', icon: 'person', href: '../04-perfil/MiPerfil.html', active: true },
+          ];
+      nav.innerHTML = items.map(it => `
+        <a href="${it.href}" class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-md ${it.active ? 'text-primary font-semibold' : 'text-on-surface-variant'}">
+          <span class="material-symbols-outlined text-[22px]" ${it.active ? 'style="font-variation-settings: \'FILL\' 1;"' : ''}>${it.icon}</span>
+          <span class="font-label text-label-sm">${it.label}</span>
+        </a>
+      `).join('');
+    }
+    renderProfile();
+  </script>
+
+
+</body></html>

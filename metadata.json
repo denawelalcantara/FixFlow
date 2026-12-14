@@ -1,0 +1,6 @@
+{
+  "name": "FixFlow",
+  "description": "Servicios técnicos confiables, en un solo flujo. Plataforma para solicitar y gestionar servicios técnicos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

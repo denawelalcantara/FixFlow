@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixFlow — Iniciar sesión</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="dd93226da6558358===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F4C5C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCF5FF',
+        'on-primary-container': '#001F28',
+        'secondary': '#B54B09',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDE6',
+        'on-secondary-container': '#552100',
+        'background': '#F7F9FC',
+        'on-background': '#0B1C30',
+        'surface': '#F7F9FC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'surface-container-high': '#DCE9FF',
+        'on-surface': '#0B1C30',
+        'on-surface-variant': '#40484B',
+        'outline': '#6D7478',
+        'outline-variant': '#DCE4E7',
+        'error': '#BF0715',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000B',
+        'pending': '#9B4500',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#FFEDE5',
+        'on-pending-container': '#532200',
+        'accepted': '#1D4ED8',
+        'on-accepted': '#FFFFFF',
+        'accepted-container': '#EFEFFF',
+        'on-accepted-container': '#001551',
+        'in-progress': '#6D28D9',
+        'on-in-progress': '#FFFFFF',
+        'in-progress-container': '#F7EDFF',
+        'on-in-progress-container': '#250059',
+        'completed': '#006D30',
+        'on-completed': '#FFFFFF',
+        'completed-container': '#E6F9EC',
+        'on-completed-container': '#00210A',
+        'rejected': '#BF0715',
+        'on-rejected': '#FFFFFF',
+        'rejected-container': '#FFEDEA',
+        'on-rejected-container': '#410002',
+        'cancelled': '#475569',
+        'on-cancelled': '#FFFFFF',
+        'cancelled-container': '#F1F5F9',
+        'on-cancelled-container': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin py-8">
+    <!-- Top Back & Brand -->
+    <header class="flex items-center justify-between">
+      <a href="../01-splash/Splash.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Volver a bienvenida" class="w-11 h-11 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface inline-flex items-center justify-center hover:bg-surface-container-low">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M10 12C10 9.79086 11.7909 8 14 8H28L23 16H17V21H25L20 29H14C11.7909 29 10 27.2091 10 25V12Z" fill="#FFFFFF"></path>
+            <circle cx="28" cy="28" r="5" fill="#FFEDE6"></circle>
+          </svg>
+        </div>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">FixFlow</span>
+      </div>
+      <div class="w-11"></div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex flex-col gap-6 my-auto py-6">
+      <div class="flex flex-col gap-1">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Iniciar sesión</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Ingresa con tu correo para gestionar tus servicios y solicitudes.
+        </p>
+      </div>
+
+      <!-- Inline Form Error Banner (hidden by default, shown on invalid submit) -->
+      <div id="login-error-banner" class="hidden rounded-md bg-error-container text-on-error-container p-3.5 flex items-start gap-2.5" role="alert">
+        <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">error</span>
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md">No pudimos iniciar sesión</span>
+          <span id="login-error-text" data-design-text-token="body-sm" class="font-body text-body-sm">Revisa tu correo y contraseña e intenta nuevamente.</span>
+        </div>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-4" novalidate>
+        <!-- Email Field -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 w-full">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Correo electrónico</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 pointer-events-none">mail</span>
+            <input id="login-email" type="email" value="sofia.mendoza@correo.com" placeholder="nombre@correo.com" inputmode="email" required class="min-h-[48px] w-full rounded-md bg-surface-container-lowest border border-outline-variant pl-11 pr-4 py-3 text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </div>
+          <span id="email-error" class="hidden font-body text-body-sm text-error" role="alert">Ingresa un correo electrónico válido.</span>
+        </label>
+
+        <!-- Password Field with Show/Hide Toggle -->
+        <div class="flex flex-col gap-1.5 w-full">
+          <label for="login-password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Contraseña</label>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-3.5 pointer-events-none">lock</span>
+            <input id="login-password" type="password" value="FixFlow2026" placeholder="••••••••" autocomplete="current-password" required class="min-h-[48px] w-full rounded-md bg-surface-container-lowest border border-outline-variant pl-11 pr-12 py-3 text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            <button id="toggle-password" type="button" aria-label="Mostrar contraseña" class="w-11 h-11 absolute right-0.5 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-md">
+              <span id="toggle-password-icon" class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+          <span id="password-error" class="hidden font-body text-body-sm text-error" role="alert">Ingresa tu contraseña (mínimo 6 caracteres).</span>
+        </div>
+
+        <!-- Primary Submit -->
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[48px] w-full px-5 py-3 mt-1 rounded-md bg-primary text-on-primary inline-flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.98] transition-transform duration-tap-feedback">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Iniciar sesión</span>
+        </button>
+      </form>
+
+      <!-- Demo Account Switcher -->
+      <section class="bg-surface-container-lowest rounded-lg border border-outline-variant p-4 flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px] text-primary">bolt</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Acceso rápido de demostración</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="loginDemo(&#39;REQUESTER&#39;)" class="min-h-[44px] px-3 py-2 rounded-md bg-primary-container text-on-primary-container flex flex-col items-start text-left hover:opacity-90 transition-opacity">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Solicitante</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm opacity-80">Sofía Mendoza</span>
+          </button>
+          <button type="button" onclick="loginDemo(&#39;SERVICE_PROVIDER&#39;)" class="min-h-[44px] px-3 py-2 rounded-md bg-secondary-container text-on-secondary-container flex flex-col items-start text-left hover:opacity-90 transition-opacity">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Prestador</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm opacity-80">Carlos Méndez</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Link to Register -->
+    <footer class="text-center pt-4">
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        ¿Aún no tienes cuenta?
+        <a href="../03-registro/Registro.html" class="font-label text-label-lg text-primary underline underline-offset-4 ml-1">Crear cuenta</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const pwdInput = document.getElementById('login-password');
+    const toggleBtn = document.getElementById('toggle-password');
+    const toggleIcon = document.getElementById('toggle-password-icon');
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = pwdInput.type === 'password';
+      pwdInput.type = isHidden ? 'text' : 'password';
+      toggleIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+
+    function setDemoRole(role) {
+      try { localStorage.setItem('fixflow_role', role); } catch (e) {}
+    }
+
+    function loginDemo(role) {
+      setDemoRole(role);
+      window.location.href = '../13-inicio/InicioDashboard.html';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pwd = pwdInput.value;
+      const emailErr = document.getElementById('email-error');
+      const pwdErr = document.getElementById('password-error');
+      const banner = document.getElementById('login-error-banner');
+      let valid = true;
+
+      if (!email || !email.includes('@')) {
+        emailErr.classList.remove('hidden');
+        valid = false;
+      } else {
+        emailErr.classList.add('hidden');
+      }
+
+      if (!pwd || pwd.length < 6) {
+        pwdErr.classList.remove('hidden');
+        valid = false;
+      } else {
+        pwdErr.classList.add('hidden');
+      }
+
+      if (!valid) {
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      banner.classList.add('hidden');
+      const role = email.toLowerCase().includes('carlos') ? 'SERVICE_PROVIDER' : 'REQUESTER';
+      setDemoRole(role);
+      window.location.href = '../13-inicio/InicioDashboard.html';
+    });
+  </script>
+
+
+</body></html>

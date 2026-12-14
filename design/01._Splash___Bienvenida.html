@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixFlow — Bienvenida</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="dd93226da6558358===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F4C5C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCF5FF',
+        'on-primary-container': '#001F28',
+        'secondary': '#B54B09',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDE6',
+        'on-secondary-container': '#552100',
+        'background': '#F7F9FC',
+        'on-background': '#0B1C30',
+        'surface': '#F7F9FC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'surface-container-high': '#DCE9FF',
+        'on-surface': '#0B1C30',
+        'on-surface-variant': '#40484B',
+        'outline': '#6D7478',
+        'outline-variant': '#DCE4E7',
+        'error': '#BF0715',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000B',
+        'pending': '#9B4500',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#FFEDE5',
+        'on-pending-container': '#532200',
+        'accepted': '#1D4ED8',
+        'on-accepted': '#FFFFFF',
+        'accepted-container': '#EFEFFF',
+        'on-accepted-container': '#001551',
+        'in-progress': '#6D28D9',
+        'on-in-progress': '#FFFFFF',
+        'in-progress-container': '#F7EDFF',
+        'on-in-progress-container': '#250059',
+        'completed': '#006D30',
+        'on-completed': '#FFFFFF',
+        'completed-container': '#E6F9EC',
+        'on-completed-container': '#00210A',
+        'rejected': '#BF0715',
+        'on-rejected': '#FFFFFF',
+        'rejected-container': '#FFEDEA',
+        'on-rejected-container': '#410002',
+        'cancelled': '#475569',
+        'on-cancelled': '#FFFFFF',
+        'cancelled-container': '#F1F5F9',
+        'on-cancelled-container': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-primary text-on-primary flex flex-col justify-between px-page-margin py-10 relative overflow-hidden">
+    <!-- Decorative subtle geometric rings -->
+    <div class="w-64 h-64 rounded-full bg-surface-container-lowest/5 absolute -top-20 -right-20 pointer-events-none"></div>
+    <div class="w-48 h-48 rounded-full bg-secondary/20 absolute bottom-24 -left-16 pointer-events-none"></div>
+
+    <!-- Top Brand Spacer -->
+    <div class="flex items-center justify-between relative z-10">
+      <span class="px-3 py-1 rounded-full bg-surface-container-lowest/10 text-on-primary font-label text-label-sm">v1.0 • Servicios Técnicos</span>
+    </div>
+
+    <!-- Center Hero Brand -->
+    <main class="flex flex-col items-center text-center gap-6 my-auto relative z-10">
+      <div class="w-20 h-20 rounded-xl bg-surface-container-lowest text-primary flex items-center justify-center shadow-lg">
+        <svg class="w-11 h-11" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M10 12C10 9.79086 11.7909 8 14 8H28L23 16H17V21H25L20 29H14C11.7909 29 10 27.2091 10 25V12Z" fill="#0F4C5C"></path>
+          <circle cx="28" cy="28" r="5" fill="#B54B09"></circle>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-primary tracking-tight">FixFlow</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-primary/90 text-pretty max-w-[280px]">
+          Servicios técnicos confiables, en un solo flujo.
+        </p>
+      </div>
+
+      <!-- Value highlights -->
+      <div class="w-full grid grid-cols-2 gap-3 pt-2 text-left">
+        <div class="rounded-lg bg-surface-container-lowest/10 p-3.5 flex flex-col gap-1.5">
+          <span class="material-symbols-outlined text-[20px] text-secondary-container">handyman</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary">Solicita al instante</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary/80">Técnicos activos listos para ayudarte.</span>
+        </div>
+        <div class="rounded-lg bg-surface-container-lowest/10 p-3.5 flex flex-col gap-1.5">
+          <span class="material-symbols-outlined text-[20px] text-secondary-container">timeline</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary">Sigue cada paso</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary/80">Historial claro de principio a fin.</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Auth Actions -->
+    <footer class="flex flex-col gap-3 relative z-10 pt-4">
+      <!-- COMPONENT: button-secondary -->
+      <a href="../02-login/Login.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-[48px] w-full px-5 py-3 rounded-md bg-secondary text-on-secondary inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-[0.98] transition-transform duration-tap-feedback">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Iniciar sesión</span>
+      </a>
+
+      <!-- COMPONENT: button-tertiary -->
+      <a href="../03-registro/Registro.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="min-h-[48px] w-full px-5 py-3 rounded-md bg-surface-container-lowest text-primary inline-flex items-center justify-center gap-2 hover:bg-surface-container-low active:scale-[0.98] transition-transform duration-tap-feedback">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Crear cuenta</span>
+      </a>
+    </footer>
+  </div>
+
+
+</body></html>
