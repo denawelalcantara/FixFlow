@@ -277,6 +277,52 @@ class FixFlowRepository(private val dao: FixFlowDao) {
         }
 
         dao.insertRequests(requests)
+
+        val initialNotifications = listOf(
+            NotificationEntity(
+                id = "notif_carlos_1",
+                recipientUserId = DEMO_PROVIDER_ID,
+                recipientRole = UserRole.SERVICE_PROVIDER,
+                title = "Nueva solicitud de Sofía Mendoza",
+                message = "Solicitó Reparación de aire acondicionado (RD$ 2,500) en Av. Winston Churchill 245.",
+                category = NotificationCategory.NEW_REQUEST,
+                targetAction = NotificationTargetAction.REQUEST_DETAIL,
+                referenceId = "req_1",
+                timeLabel = "12 oct 2026",
+                isRead = false,
+                systemTrayDispatched = true,
+                createdAt = now - 9_000L,
+            ),
+            NotificationEntity(
+                id = "notif_sofia_1",
+                recipientUserId = DEMO_REQUESTER_ID,
+                recipientRole = UserRole.REQUESTER,
+                title = "Solicitud confirmada por Elena Vargas",
+                message = "Elena Vargas aceptó tu solicitud de Soporte de computadoras (RD$ 1,500).",
+                category = NotificationCategory.REQUEST_STATUS,
+                targetAction = NotificationTargetAction.REQUEST_DETAIL,
+                referenceId = "req_sofia_2",
+                timeLabel = "09 oct 2026",
+                isRead = false,
+                systemTrayDispatched = true,
+                createdAt = now - 39_000L,
+            ),
+            NotificationEntity(
+                id = "notif_sofia_2",
+                recipientUserId = DEMO_REQUESTER_ID,
+                recipientRole = UserRole.REQUESTER,
+                title = "Pago de servicio confirmado",
+                message = "Roberto Salinas confirmó tu pago de RD$ 1,800 por Plomería y detección de fugas.",
+                category = NotificationCategory.PAYMENT_CONFIRMED,
+                targetAction = NotificationTargetAction.REQUEST_DETAIL,
+                referenceId = "req_sofia_3",
+                timeLabel = "03 oct 2026",
+                isRead = true,
+                systemTrayDispatched = true,
+                createdAt = now - 49_000L,
+            ),
+        )
+        dao.insertNotifications(initialNotifications)
     }
 
     fun observeUser(userId: String): Flow<UserEntity?> = dao.observeUserById(userId)
@@ -366,7 +412,27 @@ class FixFlowRepository(private val dao: FixFlowDao) {
         durationEstimate: String,
         imageUrl: String? = null,
         provider: UserEntity,
-    ): ServiceEntity {
+    ): ServiceEntity = saveServiceWithNotification(
+        existingId = existingId,
+        title = title,
+        description = description,
+        category = category,
+        priceEstimate = priceEstimate,
+        durationEstimate = durationEstimate,
+        imageUrl = imageUrl,
+        provider = provider,
+    ).first
+
+    suspend fun saveServiceWithNotification(
+        existingId: String?,
+        title: String,
+        description: String,
+        category: String,
+        priceEstimate: String,
+        durationEstimate: String,
+        imageUrl: String? = null,
+        provider: UserEntity,
+    ): Pair<ServiceEntity, NotificationEntity?> {
         val existing = existingId?.let { dao.getServiceById(it) }
         val resolvedImage = imageUrl?.trim()?.takeIf { it.isNotEmpty() }
             ?: existing?.imageUrl
@@ -386,7 +452,20 @@ class FixFlowRepository(private val dao: FixFlowDao) {
             createdAt = existing?.createdAt ?: System.currentTimeMillis(),
         )
         dao.upsertService(service)
-        return service
+        val notification = if (existing == null) {
+            buildNotification(
+                recipientUserId = provider.id,
+                recipientRole = UserRole.SERVICE_PROVIDER,
+                title = "Nuevo servicio publicado",
+                message = "${service.title} (${service.priceEstimate}) ya está disponible en el catálogo.",
+                category = NotificationCategory.SERVICE_PUBLISHED,
+                targetAction = NotificationTargetAction.PROVIDER_SERVICES,
+                referenceId = service.id,
+            ).also { dao.insertNotification(it) }
+        } else {
+            null
+        }
+        return service to notification
     }
 
     suspend fun toggleServiceActive(service: ServiceEntity) {
@@ -408,6 +487,15 @@ class FixFlowRepository(private val dao: FixFlowDao) {
         address: String,
         notes: String,
     ): ServiceRequestEntity {
+        return createRequestWithNotification(service, requester, address, notes).first
+    }
+
+    suspend fun createRequestWithNotification(
+        service: ServiceEntity,
+        requester: UserEntity,
+        address: String,
+        notes: String,
+    ): Pair<ServiceRequestEntity, NotificationEntity> {
         val dateLabel = SimpleDateFormat("dd MMM yyyy", Locale("es", "DO"))
             .format(Date())
             .replace(".", "")
@@ -431,10 +519,22 @@ class FixFlowRepository(private val dao: FixFlowDao) {
             updatedAt = now,
         )
         dao.upsertRequest(request)
-        return request
+
+        val notification = buildNotification(
+            recipientUserId = service.providerId,
+            recipientRole = UserRole.SERVICE_PROVIDER,
+            title = "Nueva solicitud para ${service.providerName}",
+            message = "${requester.firstAndLastName} solicitó ${service.title} (${service.priceEstimate}).",
+            category = NotificationCategory.NEW_REQUEST,
+            targetAction = NotificationTargetAction.REQUEST_DETAIL,
+            referenceId = request.id,
+        )
+        dao.insertNotification(notification)
+        return request to notification
     }
 
-    suspend fun updateRequestStatus(requestId: String, newStatus: RequestStatus) {
+    suspend fun updateRequestStatus(requestId: String, newStatus: RequestStatus): NotificationEntity? {
+        val existing = dao.getRequestById(requestId)
         val nextPaymentStatus = if (newStatus == RequestStatus.COMPLETED) {
             PaymentStatus.PENDING_PAYMENT
         } else {
@@ -446,13 +546,74 @@ class FixFlowRepository(private val dao: FixFlowDao) {
             paymentStatus = nextPaymentStatus,
             updatedAt = System.currentTimeMillis(),
         )
+        if (existing == null) return null
+
+        val notification = when (newStatus) {
+            RequestStatus.ACCEPTED -> buildNotification(
+                recipientUserId = existing.requesterId,
+                recipientRole = UserRole.REQUESTER,
+                title = "Solicitud confirmada por el técnico",
+                message = "${existing.providerName} aceptó tu solicitud de ${existing.serviceTitle}.",
+                category = NotificationCategory.REQUEST_STATUS,
+                targetAction = NotificationTargetAction.REQUEST_DETAIL,
+                referenceId = existing.id,
+            )
+
+            RequestStatus.IN_PROGRESS -> buildNotification(
+                recipientUserId = existing.requesterId,
+                recipientRole = UserRole.REQUESTER,
+                title = "Servicio en curso",
+                message = "${existing.providerName} inició el servicio de ${existing.serviceTitle}.",
+                category = NotificationCategory.REQUEST_STATUS,
+                targetAction = NotificationTargetAction.REQUEST_DETAIL,
+                referenceId = existing.id,
+            )
+
+            RequestStatus.COMPLETED -> buildNotification(
+                recipientUserId = existing.requesterId,
+                recipientRole = UserRole.REQUESTER,
+                title = "Servicio completado • Realiza tu pago",
+                message = "${existing.providerName} finalizó ${existing.serviceTitle}. Monto pendiente: ${existing.amountLabel}.",
+                category = NotificationCategory.PAYMENT_DUE,
+                targetAction = NotificationTargetAction.CLIENT_PAYMENT,
+                referenceId = existing.id,
+            )
+
+            RequestStatus.REJECTED -> buildNotification(
+                recipientUserId = existing.requesterId,
+                recipientRole = UserRole.REQUESTER,
+                title = "Solicitud rechazada",
+                message = "${existing.providerName} no pudo aceptar la solicitud de ${existing.serviceTitle}.",
+                category = NotificationCategory.REQUEST_STATUS,
+                targetAction = NotificationTargetAction.REQUEST_DETAIL,
+                referenceId = existing.id,
+            )
+
+            RequestStatus.CANCELLED -> buildNotification(
+                recipientUserId = existing.providerId,
+                recipientRole = UserRole.SERVICE_PROVIDER,
+                title = "Solicitud cancelada",
+                message = "${existing.requesterName} canceló la solicitud de ${existing.serviceTitle}.",
+                category = NotificationCategory.REQUEST_STATUS,
+                targetAction = NotificationTargetAction.REQUEST_DETAIL,
+                referenceId = existing.id,
+            )
+
+            RequestStatus.PENDING -> null
+        }
+
+        if (notification != null) {
+            dao.insertNotification(notification)
+        }
+        return notification
     }
 
     suspend fun submitClientPayment(
         requestId: String,
         paymentMethod: String,
         customReference: String,
-    ) {
+    ): NotificationEntity? {
+        val existing = dao.getRequestById(requestId)
         val ref = customReference.trim().ifEmpty {
             "FF-${UUID.randomUUID().toString().take(4).uppercase()}"
         }
@@ -463,13 +624,90 @@ class FixFlowRepository(private val dao: FixFlowDao) {
             paymentReference = ref,
             updatedAt = System.currentTimeMillis(),
         )
+        if (existing == null) return null
+
+        val notification = buildNotification(
+            recipientUserId = existing.providerId,
+            recipientRole = UserRole.SERVICE_PROVIDER,
+            title = "Confirmación de pago pendiente",
+            message = "${existing.requesterName} registró el pago de ${existing.amountLabel} ($paymentMethod) por ${existing.serviceTitle}. Toca para confirmar.",
+            category = NotificationCategory.PAYMENT_SUBMITTED,
+            targetAction = NotificationTargetAction.PROVIDER_PAYMENT_CONFIRM,
+            referenceId = existing.id,
+        )
+        dao.insertNotification(notification)
+        return notification
     }
 
-    suspend fun confirmProviderPayment(requestId: String) {
+    suspend fun confirmProviderPayment(requestId: String): NotificationEntity? {
+        val existing = dao.getRequestById(requestId)
         dao.updatePaymentStatus(
             requestId = requestId,
             paymentStatus = PaymentStatus.CONFIRMED,
             updatedAt = System.currentTimeMillis(),
+        )
+        if (existing == null) return null
+
+        val notification = buildNotification(
+            recipientUserId = existing.requesterId,
+            recipientRole = UserRole.REQUESTER,
+            title = "Pago de servicio confirmado",
+            message = "${existing.providerName} confirmó tu pago de ${existing.amountLabel} por ${existing.serviceTitle}.",
+            category = NotificationCategory.PAYMENT_CONFIRMED,
+            targetAction = NotificationTargetAction.REQUEST_DETAIL,
+            referenceId = existing.id,
+        )
+        dao.insertNotification(notification)
+        return notification
+    }
+
+    fun observeUserNotifications(userId: String): Flow<List<NotificationEntity>> =
+        dao.observeUserNotifications(userId)
+
+    suspend fun getLatestNotificationForReference(
+        recipientUserId: String,
+        referenceId: String,
+    ): NotificationEntity? =
+        dao.getUndispatchedNotifications(recipientUserId).lastOrNull { it.referenceId == referenceId }
+
+    suspend fun consumeUndispatchedNotifications(userId: String): List<NotificationEntity> {
+        val pending = dao.getUndispatchedNotifications(userId)
+        pending.forEach { dao.markNotificationTrayDispatched(it.id) }
+        return pending
+    }
+
+    suspend fun markNotificationRead(notificationId: String) {
+        dao.markNotificationRead(notificationId)
+    }
+
+    suspend fun markAllNotificationsRead(userId: String) {
+        dao.markAllNotificationsRead(userId)
+    }
+
+    private fun buildNotification(
+        recipientUserId: String,
+        recipientRole: UserRole,
+        title: String,
+        message: String,
+        category: NotificationCategory,
+        targetAction: NotificationTargetAction,
+        referenceId: String,
+        systemTrayDispatched: Boolean = true,
+    ): NotificationEntity {
+        val timeLabel = SimpleDateFormat("hh:mm a", Locale("es", "DO")).format(Date())
+        return NotificationEntity(
+            id = "notif_${UUID.randomUUID().toString().take(8)}",
+            recipientUserId = recipientUserId,
+            recipientRole = recipientRole,
+            title = title,
+            message = message,
+            category = category,
+            targetAction = targetAction,
+            referenceId = referenceId,
+            timeLabel = timeLabel,
+            isRead = false,
+            systemTrayDispatched = systemTrayDispatched,
+            createdAt = System.currentTimeMillis(),
         )
     }
 }

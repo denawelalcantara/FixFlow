@@ -6,11 +6,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.FixFlowDatabase
 import com.example.data.FixFlowRepository
+import com.example.data.NotificationEntity
 import com.example.data.RequestStatus
 import com.example.data.ServiceEntity
 import com.example.data.ServiceRequestEntity
 import com.example.data.UserEntity
 import com.example.data.UserRole
+import com.example.notifications.FixFlowNotificationManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +30,7 @@ data class FixFlowUiState(
     val providerServices: List<ServiceEntity> = emptyList(),
     val requesterRequests: List<ServiceRequestEntity> = emptyList(),
     val providerRequests: List<ServiceRequestEntity> = emptyList(),
+    val notifications: List<NotificationEntity> = emptyList(),
     val homeQuery: String = "",
     val homeCategory: String = "Todos",
     val catalogQuery: String = "",
@@ -46,6 +49,9 @@ data class FixFlowUiState(
 
     val completedCount: Int
         get() = providerRequests.count { it.status == RequestStatus.COMPLETED }
+
+    val unreadNotificationsCount: Int
+        get() = notifications.count { !it.isRead }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -87,6 +93,10 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
         if (uid == null) flowOf(emptyList()) else repository.observeProviderRequests(uid)
     }
 
+    private val notificationsFlow = currentUserId.flatMapLatest { uid ->
+        if (uid == null) flowOf(emptyList()) else repository.observeUserNotifications(uid)
+    }
+
     val uiState: StateFlow<FixFlowUiState> = combine(
         isReadyFlow,
         currentUserFlow,
@@ -94,6 +104,7 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
         providerServicesFlow,
         requesterRequestsFlow,
         providerRequestsFlow,
+        notificationsFlow,
         homeQuery,
         homeCategory,
         catalogQuery,
@@ -109,12 +120,13 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
             providerServices = values[3] as List<ServiceEntity>,
             requesterRequests = values[4] as List<ServiceRequestEntity>,
             providerRequests = values[5] as List<ServiceRequestEntity>,
-            homeQuery = values[6] as String,
-            homeCategory = values[7] as String,
-            catalogQuery = values[8] as String,
-            catalogCategory = values[9] as String,
-            requestStatusFilter = values[10] as RequestStatus?,
-            authError = values[11] as String?,
+            notifications = values[6] as List<NotificationEntity>,
+            homeQuery = values[7] as String,
+            homeCategory = values[8] as String,
+            catalogQuery = values[9] as String,
+            catalogCategory = values[10] as String,
+            requestStatusFilter = values[11] as RequestStatus?,
+            authError = values[12] as String?,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -123,11 +135,13 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
     )
 
     init {
+        FixFlowNotificationManager.ensureChannels(application)
         viewModelScope.launch {
             repository.ensureSeeded()
             val savedUid = prefs.getString("active_user_id", null)
             if (savedUid != null && repository.getUserById(savedUid) != null) {
                 currentUserId.value = savedUid
+                dispatchUndispatchedTrayNotifications(savedUid)
             } else {
                 prefs.edit().remove("active_user_id").apply()
                 currentUserId.value = null
@@ -157,6 +171,7 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
                 homeCategory.value = "Todos"
                 catalogQuery.value = ""
                 catalogCategory.value = "Todos"
+                dispatchUndispatchedTrayNotifications(user.id)
                 onSuccess()
             }.onFailure { err ->
                 authError.value = err.message ?: "Revisa tu correo y contraseña e intenta nuevamente."
@@ -237,7 +252,7 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
     ) {
         val provider = uiState.value.currentUser ?: return
         viewModelScope.launch {
-            repository.saveService(
+            val (_, notification) = repository.saveServiceWithNotification(
                 existingId = existingId,
                 title = title,
                 description = description,
@@ -247,6 +262,9 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
                 imageUrl = imageUrl,
                 provider = provider,
             )
+            notification?.let {
+                FixFlowNotificationManager.showNotification(getApplication(), it)
+            }
             onSaved()
         }
     }
@@ -265,19 +283,23 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
     ) {
         val requester = uiState.value.currentUser ?: return
         viewModelScope.launch {
-            val created = repository.createRequest(
+            val (created, notification) = repository.createRequestWithNotification(
                 service = service,
                 requester = requester,
                 address = address,
                 notes = notes,
             )
+            FixFlowNotificationManager.showNotification(getApplication(), notification)
             onCreated(created.id)
         }
     }
 
     fun updateRequestStatus(requestId: String, newStatus: RequestStatus) {
         viewModelScope.launch {
-            repository.updateRequestStatus(requestId, newStatus)
+            val notification = repository.updateRequestStatus(requestId, newStatus)
+            notification?.let {
+                FixFlowNotificationManager.showNotification(getApplication(), it)
+            }
         }
     }
 
@@ -288,7 +310,10 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
         onSubmitted: () -> Unit,
     ) {
         viewModelScope.launch {
-            repository.submitClientPayment(requestId, paymentMethod, referenceNote)
+            val notification = repository.submitClientPayment(requestId, paymentMethod, referenceNote)
+            notification?.let {
+                FixFlowNotificationManager.showNotification(getApplication(), it)
+            }
             onSubmitted()
         }
     }
@@ -298,8 +323,31 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
         onConfirmed: () -> Unit,
     ) {
         viewModelScope.launch {
-            repository.confirmProviderPayment(requestId)
+            val notification = repository.confirmProviderPayment(requestId)
+            notification?.let {
+                FixFlowNotificationManager.showNotification(getApplication(), it)
+            }
             onConfirmed()
+        }
+    }
+
+    fun markNotificationRead(notificationId: String) {
+        viewModelScope.launch {
+            repository.markNotificationRead(notificationId)
+        }
+    }
+
+    fun markAllNotificationsRead() {
+        val uid = currentUserId.value ?: return
+        viewModelScope.launch {
+            repository.markAllNotificationsRead(uid)
+        }
+    }
+
+    private suspend fun dispatchUndispatchedTrayNotifications(userId: String) {
+        val pending = repository.consumeUndispatchedNotifications(userId)
+        pending.forEach { notification ->
+            FixFlowNotificationManager.showNotification(getApplication(), notification)
         }
     }
 }

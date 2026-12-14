@@ -31,16 +31,21 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Engineering
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,6 +62,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -131,6 +138,8 @@ fun FixFlowLogoMark(
 fun FixFlowMainTopBar(
     title: String,
     activeRole: UserRole,
+    unreadNotificationsCount: Int = 0,
+    onOpenNotifications: () -> Unit = {},
     modifier: Modifier = Modifier,
     titleIsBrandPrimary: Boolean = false,
 ) {
@@ -155,13 +164,14 @@ fun FixFlowMainTopBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(start = 20.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f),
                 ) {
                     Box(
                         modifier = Modifier
@@ -184,30 +194,71 @@ fun FixFlowMainTopBar(
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 
-                Surface(
-                    shape = CircleShape,
-                    color = badgeBg,
-                    modifier = Modifier.testTag("session_role_badge"),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    Surface(
+                        shape = CircleShape,
+                        color = badgeBg,
+                        modifier = Modifier.testTag("session_role_badge"),
                     ) {
-                        Icon(
-                            imageVector = badgeIcon,
-                            contentDescription = null,
-                            tint = badgeFg,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = activeRole.displayTitle,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = badgeFg,
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = badgeIcon,
+                                contentDescription = null,
+                                tint = badgeFg,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = activeRole.displayTitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = badgeFg,
+                            )
+                        }
+                    }
+
+                    IconButton(
+                        onClick = onOpenNotifications,
+                        modifier = Modifier.testTag("topbar_notifications_button"),
+                    ) {
+                        BadgedBox(
+                            badge = {
+                                if (unreadNotificationsCount > 0) {
+                                    Badge(
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError,
+                                    ) {
+                                        Text(
+                                            text = if (unreadNotificationsCount > 9) {
+                                                "9+"
+                                            } else {
+                                                unreadNotificationsCount.toString()
+                                            },
+                                        )
+                                    }
+                                }
+                            },
+                        ) {
+                            Icon(
+                                imageVector = if (unreadNotificationsCount > 0) {
+                                    Icons.Filled.Notifications
+                                } else {
+                                    Icons.Outlined.Notifications
+                                },
+                                contentDescription = stringResource(R.string.cd_notifications_bell),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
             }

@@ -1,9 +1,14 @@
 package com.example
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +17,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -22,9 +31,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.data.NotificationTargetAction
 import com.example.data.PaymentStatus
 import com.example.data.RequestStatus
 import com.example.data.UserRole
+import com.example.notifications.FixFlowNotificationManager
 import com.example.ui.FixFlowViewModel
 import com.example.ui.components.FixFlowBottomNavBar
 import com.example.ui.components.FixFlowMainTopBar
@@ -34,6 +45,7 @@ import com.example.ui.screens.ClientPaymentScreen
 import com.example.ui.screens.CreateEditServiceScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.LoginScreen
+import com.example.ui.screens.NotificationsScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.ProviderPaymentConfirmScreen
 import com.example.ui.screens.ProviderServicesScreen
@@ -49,6 +61,7 @@ object FixFlowRoutes {
     const val SPLASH = "splash"
     const val LOGIN = "login"
     const val REGISTER = "register"
+    const val NOTIFICATIONS = "notifications"
     const val SERVICE_DETAIL = "service_detail/{serviceId}"
     const val REQUEST_DETAIL = "request_detail/{requestId}"
     const val CLIENT_PAYMENT = "payment_client/{requestId}"
@@ -64,26 +77,84 @@ object FixFlowRoutes {
         if (serviceId == null) "service_editor" else "service_editor?serviceId=$serviceId"
 }
 
+data class NotificationDeepLink(
+    val notificationId: String,
+    val referenceId: String,
+    val targetAction: NotificationTargetAction,
+)
+
 class MainActivity : ComponentActivity() {
+    private val pendingDeepLinkState = mutableStateOf<NotificationDeepLink?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        pendingDeepLinkState.value = extractDeepLink(intent)
         setContent {
             FixFlowTheme {
-                FixFlowApp()
+                val pendingDeepLink by pendingDeepLinkState
+                FixFlowApp(
+                    pendingDeepLink = pendingDeepLink,
+                    onConsumeDeepLink = { pendingDeepLinkState.value = null },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingDeepLinkState.value = extractDeepLink(intent)
+    }
+
+    private fun extractDeepLink(intent: Intent?): NotificationDeepLink? {
+        if (intent == null) return null
+        val referenceId = intent.getStringExtra(FixFlowNotificationManager.EXTRA_REFERENCE_ID)
+            ?: return null
+        val actionRaw = intent.getStringExtra(FixFlowNotificationManager.EXTRA_TARGET_ACTION)
+            ?: return null
+        val notificationId = intent.getStringExtra(FixFlowNotificationManager.EXTRA_NOTIFICATION_ID)
+            ?: ""
+        val targetAction = NotificationTargetAction.entries.firstOrNull { it.name == actionRaw }
+            ?: NotificationTargetAction.NONE
+        return NotificationDeepLink(
+            notificationId = notificationId,
+            referenceId = referenceId,
+            targetAction = targetAction,
+        )
     }
 }
 
 @Composable
 fun FixFlowApp(
     viewModel: FixFlowViewModel = viewModel(),
+    pendingDeepLink: NotificationDeepLink? = null,
+    onConsumeDeepLink: () -> Unit = {},
 ) {
+    val context = LocalContext.current
     val navController = rememberNavController()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    var hasNotificationPermission by remember {
+        mutableStateOf(FixFlowNotificationManager.hasNotificationPermission(context))
+    }
+    var promptedNotificationPermission by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        hasNotificationPermission = granted || FixFlowNotificationManager.hasNotificationPermission(context)
+    }
+
+    val requestNotificationPermission: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            hasNotificationPermission = true
+        }
+    }
 
     val mainRoutes = setOf(
         MainTab.HOME.route,
@@ -112,6 +183,30 @@ fun FixFlowApp(
         }
     }
 
+    val openTargetFromNotification: (NotificationTargetAction, String) -> Unit = { action, referenceId ->
+        when (action) {
+            NotificationTargetAction.CLIENT_PAYMENT -> {
+                navController.navigate(FixFlowRoutes.clientPayment(referenceId)) {
+                    launchSingleTop = true
+                }
+            }
+            NotificationTargetAction.PROVIDER_PAYMENT_CONFIRM -> {
+                navController.navigate(FixFlowRoutes.providerPaymentConfirm(referenceId)) {
+                    launchSingleTop = true
+                }
+            }
+            NotificationTargetAction.REQUEST_DETAIL -> {
+                navController.navigate(FixFlowRoutes.requestDetail(referenceId)) {
+                    launchSingleTop = true
+                }
+            }
+            NotificationTargetAction.PROVIDER_SERVICES -> {
+                navigateToMainTab(MainTab.PROVIDER_SERVICES.route)
+            }
+            NotificationTargetAction.NONE -> Unit
+        }
+    }
+
     // Automatically restore the currently signed-in user's separate session on app launch
     LaunchedEffect(state.isReady, state.currentUser?.id) {
         if (state.isReady && state.currentUser != null && currentRoute == FixFlowRoutes.SPLASH) {
@@ -119,6 +214,31 @@ fun FixFlowApp(
                 popUpTo(FixFlowRoutes.SPLASH) { inclusive = true }
                 launchSingleTop = true
             }
+        }
+    }
+
+    // Request POST_NOTIFICATIONS permission on Android 13+ once signed in
+    LaunchedEffect(state.isReady, state.currentUser?.id) {
+        if (state.isReady &&
+            state.currentUser != null &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !FixFlowNotificationManager.hasNotificationPermission(context) &&
+            !promptedNotificationPermission
+        ) {
+            promptedNotificationPermission = true
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    // Navigate when user taps a notification from the phone's notification tray
+    LaunchedEffect(pendingDeepLink, state.isReady, state.currentUser?.id) {
+        val link = pendingDeepLink ?: return@LaunchedEffect
+        if (state.isReady && state.currentUser != null) {
+            if (link.notificationId.isNotEmpty()) {
+                viewModel.markNotificationRead(link.notificationId)
+            }
+            openTargetFromNotification(link.targetAction, link.referenceId)
+            onConsumeDeepLink()
         }
     }
 
@@ -140,6 +260,13 @@ fun FixFlowApp(
                 FixFlowMainTopBar(
                     title = topBarTitle,
                     activeRole = state.activeRole,
+                    unreadNotificationsCount = state.unreadNotificationsCount,
+                    onOpenNotifications = {
+                        hasNotificationPermission = FixFlowNotificationManager.hasNotificationPermission(context)
+                        navController.navigate(FixFlowRoutes.NOTIFICATIONS) {
+                            launchSingleTop = true
+                        }
+                    },
                     titleIsBrandPrimary = currentRoute == MainTab.HOME.route,
                 )
             }
@@ -459,6 +586,23 @@ fun FixFlowApp(
                 composable(FixFlowRoutes.STATES_SHOWCASE) {
                     StatesShowcaseScreen(
                         onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(FixFlowRoutes.NOTIFICATIONS) {
+                    NotificationsScreen(
+                        notifications = state.notifications,
+                        hasSystemNotificationPermission = hasNotificationPermission,
+                        onRequestSystemNotificationPermission = requestNotificationPermission,
+                        onBack = { navController.popBackStack() },
+                        onNotificationClick = { notification ->
+                            viewModel.markNotificationRead(notification.id)
+                            openTargetFromNotification(
+                                notification.targetAction,
+                                notification.referenceId,
+                            )
+                        },
+                        onMarkAllRead = viewModel::markAllNotificationsRead,
                     )
                 }
             }

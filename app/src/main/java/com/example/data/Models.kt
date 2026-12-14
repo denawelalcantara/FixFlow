@@ -27,6 +27,23 @@ enum class PaymentStatus(val labelEs: String) {
     CONFIRMED("Pago confirmado"),
 }
 
+enum class NotificationCategory(val channelTag: String) {
+    NEW_REQUEST("requests"),
+    REQUEST_STATUS("requests"),
+    PAYMENT_DUE("payments"),
+    PAYMENT_SUBMITTED("payments"),
+    PAYMENT_CONFIRMED("payments"),
+    SERVICE_PUBLISHED("requests"),
+}
+
+enum class NotificationTargetAction {
+    REQUEST_DETAIL,
+    CLIENT_PAYMENT,
+    PROVIDER_PAYMENT_CONFIRM,
+    PROVIDER_SERVICES,
+    NONE,
+}
+
 class FixFlowConverters {
     @TypeConverter
     fun fromUserRole(role: UserRole): String = role.name
@@ -48,6 +65,20 @@ class FixFlowConverters {
     @TypeConverter
     fun toPaymentStatus(value: String): PaymentStatus =
         PaymentStatus.entries.firstOrNull { it.name == value } ?: PaymentStatus.NOT_DUE
+
+    @TypeConverter
+    fun fromNotificationCategory(category: NotificationCategory): String = category.name
+
+    @TypeConverter
+    fun toNotificationCategory(value: String): NotificationCategory =
+        NotificationCategory.entries.firstOrNull { it.name == value } ?: NotificationCategory.REQUEST_STATUS
+
+    @TypeConverter
+    fun fromNotificationTargetAction(action: NotificationTargetAction): String = action.name
+
+    @TypeConverter
+    fun toNotificationTargetAction(value: String): NotificationTargetAction =
+        NotificationTargetAction.entries.firstOrNull { it.name == value } ?: NotificationTargetAction.NONE
 }
 
 @Entity(tableName = "users")
@@ -108,6 +139,22 @@ data class ServiceRequestEntity(
     val paymentReference: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
+)
+
+@Entity(tableName = "app_notifications")
+data class NotificationEntity(
+    @PrimaryKey val id: String,
+    val recipientUserId: String,
+    val recipientRole: UserRole,
+    val title: String,
+    val message: String,
+    val category: NotificationCategory,
+    val targetAction: NotificationTargetAction,
+    val referenceId: String,
+    val timeLabel: String,
+    val isRead: Boolean = false,
+    val systemTrayDispatched: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis(),
 )
 
 object FixFlowCatalogDefaults {

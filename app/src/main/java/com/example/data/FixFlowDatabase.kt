@@ -7,8 +7,13 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [UserEntity::class, ServiceEntity::class, ServiceRequestEntity::class],
-    version = 3,
+    entities = [
+        UserEntity::class,
+        ServiceEntity::class,
+        ServiceRequestEntity::class,
+        NotificationEntity::class,
+    ],
+    version = 4,
     exportSchema = false,
 )
 @TypeConverters(FixFlowConverters::class)

@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">FixFlow</string>
+    <string name="notification_channel_requests_name">Solicitudes de servicio</string>
+    <string name="notification_channel_requests_desc">Avisos de nuevas solicitudes, confirmaciones y avances del técnico</string>
+    <string name="notification_channel_payments_name">Pagos y confirmaciones</string>
+    <string name="notification_channel_payments_desc">Avisos de pagos pendientes, comprobantes enviados y confirmaciones</string>
+    <string name="cd_notifications_bell">Abrir notificaciones</string>
 </resources>

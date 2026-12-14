@@ -101,4 +101,28 @@ interface FixFlowDao {
         paymentStatus: PaymentStatus,
         updatedAt: Long,
     )
+
+    // Notifications
+    @Query("SELECT * FROM app_notifications WHERE recipientUserId = :userId ORDER BY createdAt DESC")
+    fun observeUserNotifications(userId: String): Flow<List<NotificationEntity>>
+
+    @Query(
+        "SELECT * FROM app_notifications WHERE recipientUserId = :userId AND systemTrayDispatched = 0 ORDER BY createdAt ASC",
+    )
+    suspend fun getUndispatchedNotifications(userId: String): List<NotificationEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNotification(notification: NotificationEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNotifications(notifications: List<NotificationEntity>)
+
+    @Query("UPDATE app_notifications SET isRead = 1 WHERE id = :notificationId")
+    suspend fun markNotificationRead(notificationId: String)
+
+    @Query("UPDATE app_notifications SET isRead = 1 WHERE recipientUserId = :userId")
+    suspend fun markAllNotificationsRead(userId: String)
+
+    @Query("UPDATE app_notifications SET systemTrayDispatched = 1 WHERE id = :notificationId")
+    suspend fun markNotificationTrayDispatched(notificationId: String)
 }
