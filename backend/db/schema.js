@@ -24,6 +24,14 @@ export const users = sqliteTable("users", {
   check("users_role_valid", sql`${table.role} IN ('REQUESTER', 'SERVICE_PROVIDER')`),
 ]);
 
+export const sessions = sqliteTable("sessions", {
+  tokenHash: text("token_hash").primaryKey().notNull(),
+  userId: text("user_id").notNull().references(() => users.id),
+  expiresAt: text("expires_at").notNull(),
+}, (table) => [
+  index("sessions_expires_at_idx").on(table.expiresAt),
+]);
+
 export const services = sqliteTable("services", {
   id: text("id").primaryKey().notNull(),
   providerId: text("provider_id").notNull().references(() => users.id),
