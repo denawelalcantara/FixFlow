@@ -12,8 +12,10 @@ ENV NODE_ENV=production \
 WORKDIR /app
 RUN install -d -o node -g node /data
 COPY --from=dependencies /app/node_modules ./node_modules
-COPY package.json server.js ./
+COPY package.json server.js errors.js ./
 COPY db/ ./db/
+COPY controllers/ ./controllers/
+COPY services/ ./services/
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
