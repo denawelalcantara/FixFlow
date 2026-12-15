@@ -37,6 +37,10 @@ export const services = sqliteTable("services", {
   providerId: text("provider_id").notNull().references(() => users.id),
   title: text("title").notNull(),
   description: text("description").notNull(),
+  category: text("category").notNull().default(""),
+  imageUrl: text("image_url").notNull().default(""),
+  priceEstimate: text("price_estimate").notNull().default(""),
+  durationEstimate: text("duration_estimate").notNull().default(""),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
@@ -51,7 +55,11 @@ export const serviceRequests = sqliteTable("service_requests", {
   serviceId: text("service_id").notNull().references(() => services.id),
   requesterId: text("requester_id").notNull().references(() => users.id),
   description: text("description").notNull(),
+  address: text("address").notNull().default(""),
   status: text("status").notNull().default("PENDING"),
+  paymentMethod: text("payment_method"),
+  paymentReference: text("payment_reference"),
+  paymentConfirmedAt: text("payment_confirmed_at"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 }, (table) => [
@@ -77,4 +85,16 @@ export const requestStatusHistory = sqliteTable("request_status_history", {
     (${table.eventNumber} = 1 AND ${table.previousStatus} IS NULL AND ${table.newStatus} = 'PENDING')
     OR (${table.eventNumber} > 1 AND ${table.previousStatus} IS NOT NULL)
   `),
+]);
+
+export const notifications = sqliteTable("notifications", {
+  id: text("id").primaryKey().notNull(),
+  recipientId: text("recipient_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  requestId: text("request_id").references(() => serviceRequests.id),
+  createdAt: text("created_at").notNull(),
+  readAt: text("read_at"),
+}, (table) => [
+  index("notifications_recipient_created_idx").on(table.recipientId, table.createdAt),
 ]);

@@ -1,12 +1,14 @@
 import express from "express";
 import { CatalogController } from "./controllers/catalog.js";
 import { IdentityController } from "./controllers/identity.js";
+import { NotificationsController } from "./controllers/notifications.js";
 import { RequestsController } from "./controllers/requests.js";
 import { openDatabase } from "./db/connection.js";
-import { requestStatusHistory, serviceRequests, services, sessions, users } from "./db/schema.js";
+import { notifications, requestStatusHistory, serviceRequests, services, sessions, users } from "./db/schema.js";
 import { HttpError } from "./errors.js";
 import { CatalogService } from "./services/catalog.js";
 import { IdentityService } from "./services/identity.js";
+import { NotificationService } from "./services/notifications.js";
 import { RequestService } from "./services/requests.js";
 import { TrackingService } from "./services/tracking.js";
 
@@ -15,11 +17,12 @@ const identityController = new IdentityController(new IdentityService(db));
 const catalogController = new CatalogController(new CatalogService(db));
 const requestService = new RequestService(db);
 const requestsController = new RequestsController(requestService, new TrackingService(db, requestService));
+const notificationsController = new NotificationsController(new NotificationService(db));
 
 const app = express();
 app.get("/health", (_request, response) => {
   try {
-    for (const table of [users, sessions, services, serviceRequests, requestStatusHistory]) {
+    for (const table of [users, sessions, services, serviceRequests, requestStatusHistory, notifications]) {
       db.select().from(table).limit(1).all();
     }
   } catch (error) {
@@ -39,6 +42,7 @@ api.use(express.json({ limit: "32kb" }));
 api.use("/auth", identityController.router);
 api.use("/services", identityController.requireAuthentication, catalogController.router);
 api.use("/requests", identityController.requireAuthentication, requestsController.router);
+api.use("/notifications", identityController.requireAuthentication, notificationsController.router);
 api.use((_request, response) => response.status(404).json({ error: "Ruta no encontrada." }));
 app.use("/api", api);
 
