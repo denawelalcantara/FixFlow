@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "seed": "node seed.js",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

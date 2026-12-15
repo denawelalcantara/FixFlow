@@ -29,21 +29,31 @@ export class CatalogController {
   }
 
   #publish(request, response) {
-    const { title, description } = readObject(request.body);
+    const { title, description, category, priceEstimate, durationEstimate } = readObject(request.body);
     const service = this.#catalog.publish(request.user, {
       title: readText(title, "title", 120),
       description: readText(description, "description", 4000),
+      category: category === undefined ? undefined : readText(category, "category", 60),
+      priceEstimate: priceEstimate === undefined ? undefined : readText(priceEstimate, "priceEstimate", 60),
+      durationEstimate: durationEstimate === undefined ? undefined : readText(durationEstimate, "durationEstimate", 60),
     });
     response.location(`/api/services/${service.id}`).status(201).json(service);
   }
 
   #edit(request, response) {
-    const { title, description } = readObject(request.body);
+    const { title, description, category, priceEstimate, durationEstimate, isActive } = readObject(request.body);
     const changes = {};
+    if (category !== undefined) changes.category = readText(category, "category", 60);
+    if (priceEstimate !== undefined) changes.priceEstimate = readText(priceEstimate, "priceEstimate", 60);
+    if (durationEstimate !== undefined) changes.durationEstimate = readText(durationEstimate, "durationEstimate", 60);
+    if (isActive !== undefined) {
+      if (typeof isActive !== "boolean") throw new HttpError(400, "isActive debe ser verdadero o falso.");
+      changes.isActive = isActive;
+    }
     if (title !== undefined) changes.title = readText(title, "title", 120);
     if (description !== undefined) changes.description = readText(description, "description", 4000);
     if (Object.keys(changes).length === 0) {
-      throw new HttpError(400, "Indica el título o la descripción a actualizar.");
+      throw new HttpError(400, "Indica qué campo del servicio quieres actualizar.");
     }
     response.json(this.#catalog.edit(request.user, request.params.id, changes));
   }

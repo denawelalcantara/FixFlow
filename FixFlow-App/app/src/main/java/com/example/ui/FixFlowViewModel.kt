@@ -2,8 +2,11 @@ package com.example.ui
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.FixFlowApi
 import com.example.data.FixFlowDatabase
 import com.example.data.FixFlowRepository
 import com.example.data.NotificationEntity
@@ -14,6 +17,7 @@ import com.example.data.UserEntity
 import com.example.data.UserRole
 import com.example.notifications.FixFlowNotificationManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -138,16 +142,41 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
         FixFlowNotificationManager.ensureChannels(application)
         viewModelScope.launch {
             repository.ensureSeeded()
+            FixFlowApi.token = prefs.getString("api_token", null)
             val savedUid = prefs.getString("active_user_id", null)
-            if (savedUid != null && repository.getUserById(savedUid) != null) {
+            val savedUser = savedUid?.let { repository.getUserById(it) }
+            if (savedUid != null && savedUser != null && FixFlowApi.token != null) {
                 currentUserId.value = savedUid
                 dispatchUndispatchedTrayNotifications(savedUid)
+                syncQuietly(savedUser)
             } else {
-                prefs.edit().remove("active_user_id").apply()
+                prefs.edit().remove("active_user_id").remove("api_token").apply()
+                FixFlowApi.token = null
                 currentUserId.value = null
             }
             isReadyFlow.value = true
         }
+        // Mientras haya sesión, se refrescan servicios y solicitudes desde el backend cada 8 segundos.
+        viewModelScope.launch {
+            while (true) {
+                delay(8_000)
+                val uid = currentUserId.value ?: continue
+                repository.getUserById(uid)?.let { syncQuietly(it) }
+            }
+        }
+    }
+
+    private suspend fun syncQuietly(user: UserEntity) {
+        try {
+            repository.syncFromServer(user)
+        } catch (e: Exception) {
+            Log.w("FixFlowSync", "No se pudo sincronizar con el backend: ${e.message}")
+        }
+    }
+
+    private fun showError(e: Exception) {
+        val message = e.message ?: "Ocurrió un error inesperado."
+        Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show()
     }
 
     fun clearAuthError() {
@@ -164,7 +193,8 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
             authError.value = null
             val result = repository.login(email, password, expectedRole)
             result.onSuccess { user ->
-                prefs.edit().putString("active_user_id", user.id).apply()
+                prefs.edit().putString("active_user_id", user.id).putString("api_token", FixFlowApi.token).apply()
+                syncQuietly(user)
                 currentUserId.value = user.id
                 requestStatusFilter.value = null
                 homeQuery.value = ""
@@ -190,7 +220,8 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
             authError.value = null
             val result = repository.register(fullName, email, password, role)
             result.onSuccess { user ->
-                prefs.edit().putString("active_user_id", user.id).apply()
+                prefs.edit().putString("active_user_id", user.id).putString("api_token", FixFlowApi.token).apply()
+                syncQuietly(user)
                 currentUserId.value = user.id
                 requestStatusFilter.value = null
                 homeQuery.value = ""
@@ -205,7 +236,8 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun logout(onLoggedOut: () -> Unit) {
-        prefs.edit().remove("active_user_id").apply()
+        prefs.edit().remove("active_user_id").remove("api_token").apply()
+        FixFlowApi.token = null
         currentUserId.value = null
         homeQuery.value = ""
         homeCategory.value = "Todos"
@@ -252,26 +284,34 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
     ) {
         val provider = uiState.value.currentUser ?: return
         viewModelScope.launch {
-            val (_, notification) = repository.saveServiceWithNotification(
-                existingId = existingId,
-                title = title,
-                description = description,
-                category = category,
-                priceEstimate = priceEstimate,
-                durationEstimate = durationEstimate,
-                imageUrl = imageUrl,
-                provider = provider,
-            )
-            notification?.let {
-                FixFlowNotificationManager.showNotification(getApplication(), it)
+            try {
+                val (_, notification) = repository.saveServiceWithNotification(
+                    existingId = existingId,
+                    title = title,
+                    description = description,
+                    category = category,
+                    priceEstimate = priceEstimate,
+                    durationEstimate = durationEstimate,
+                    imageUrl = imageUrl,
+                    provider = provider,
+                )
+                notification?.let {
+                    FixFlowNotificationManager.showNotification(getApplication(), it)
+                }
+                onSaved()
+            } catch (e: Exception) {
+                showError(e)
             }
-            onSaved()
         }
     }
 
     fun toggleServiceActive(service: ServiceEntity) {
         viewModelScope.launch {
-            repository.toggleServiceActive(service)
+            try {
+                repository.toggleServiceActive(service)
+            } catch (e: Exception) {
+                showError(e)
+            }
         }
     }
 
@@ -283,22 +323,30 @@ class FixFlowViewModel(application: Application) : AndroidViewModel(application)
     ) {
         val requester = uiState.value.currentUser ?: return
         viewModelScope.launch {
-            val (created, notification) = repository.createRequestWithNotification(
-                service = service,
-                requester = requester,
-                address = address,
-                notes = notes,
-            )
-            FixFlowNotificationManager.showNotification(getApplication(), notification)
-            onCreated(created.id)
+            try {
+                val (created, notification) = repository.createRequestWithNotification(
+                    service = service,
+                    requester = requester,
+                    address = address,
+                    notes = notes,
+                )
+                FixFlowNotificationManager.showNotification(getApplication(), notification)
+                onCreated(created.id)
+            } catch (e: Exception) {
+                showError(e)
+            }
         }
     }
 
     fun updateRequestStatus(requestId: String, newStatus: RequestStatus) {
         viewModelScope.launch {
-            val notification = repository.updateRequestStatus(requestId, newStatus)
-            notification?.let {
-                FixFlowNotificationManager.showNotification(getApplication(), it)
+            try {
+                val notification = repository.updateRequestStatus(requestId, newStatus)
+                notification?.let {
+                    FixFlowNotificationManager.showNotification(getApplication(), it)
+                }
+            } catch (e: Exception) {
+                showError(e)
             }
         }
     }
