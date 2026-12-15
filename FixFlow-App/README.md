@@ -1,6 +1,6 @@
-# FixFlow para Android · Expo
+# FixFlow-App para Android
 
-El frontend de FixFlow usa React Native con Expo y se conecta a la API de Express del repositorio. En Android aparece como **FixFlow Expo** (`com.aistudio.fixflow.mxkqwz.expo`).
+El frontend de FixFlow usa React Native con Expo y se conecta a la API de Express del repositorio. En Android aparece como **FixFlow-App** (`com.aistudio.fixflow.mxkqwz.expo`).
 
 ## Ejecutar en un emulador Android
 
@@ -17,11 +17,11 @@ npm start
 En otra terminal, desde la raíz del repositorio y con el emulador iniciado:
 
 ```sh
-npm --prefix ./FixFlow-Expo ci
-npm --prefix ./FixFlow-Expo run android
+npm --prefix ./FixFlow-App ci
+npm --prefix ./FixFlow-App run android
 ```
 
-El comando instala y abre **FixFlow Expo**. Si ya tienes esa compilación instalada y solo quieres iniciar Metro y abrirla, ejecuta `npm --prefix ./FixFlow-Expo start -- --android` desde la raíz.
+El comando instala y abre **FixFlow-App**. Si ya tienes esa compilación instalada y solo quieres iniciar Metro y abrirla, ejecuta `npm --prefix ./FixFlow-App start -- --android` desde la raíz.
 
 La compilación de desarrollo usa `http://10.0.2.2:3000/api` en el emulador si no se configura otra URL. Para cambiarla, copia `.env.example` a `.env.local`, ajusta `EXPO_PUBLIC_API_URL` y reinicia Metro. En una compilación de distribución, la URL debe estar configurada y usar HTTPS.
 

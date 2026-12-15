@@ -1,5 +1,5 @@
 module.exports = {
-  name: "FixFlow Expo",
+  name: "FixFlow-App",
   slug: "fixflow",
   scheme: "fixflow-dev",
   version: "1.0.0",
