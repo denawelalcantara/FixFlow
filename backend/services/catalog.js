@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, getTableColumns } from "drizzle-orm";
 import { services, users } from "../db/schema.js";
 import { HttpError } from "../errors.js";
+import { NotificationService } from "./notifications.js";
 
 export class CatalogService {
   #db;
@@ -27,23 +28,27 @@ export class CatalogService {
       .orderBy(desc(services.createdAt), services.id).all();
   }
 
-  publish(actor, { title, description }) {
+  publish(actor, details) {
     this.#requireProvider(actor);
     const now = new Date().toISOString();
-    const service = this.#db.insert(services).values({
-      id: randomUUID(),
-      providerId: actor.id,
-      title,
-      description,
-      createdAt: now,
-      updatedAt: now,
-    }).returning().get();
-    return { ...service, providerName: actor.fullName };
+    return this.#db.transaction((tx) => {
+      const service = tx.insert(services).values({
+        ...details,
+        id: randomUUID(),
+        providerId: actor.id,
+        createdAt: now,
+        updatedAt: now,
+      }).returning().get();
+      NotificationService.record(tx, {
+        recipientId: actor.id, title: "Servicio publicado", message: `${service.title} ya aparece en el catálogo.`,
+      });
+      return { ...service, providerName: actor.fullName };
+    });
   }
 
-  edit(actor, id, { title, description }) {
+  edit(actor, id, changes) {
     this.#requireProvider(actor);
-    const service = this.#db.update(services).set({ title, description, updatedAt: new Date().toISOString() })
+    const service = this.#db.update(services).set({ ...changes, updatedAt: new Date().toISOString() })
       .where(and(eq(services.id, id), eq(services.providerId, actor.id)))
       .returning().get();
     if (!service) throw new HttpError(404, "Servicio no encontrado.");

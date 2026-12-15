@@ -20,14 +20,24 @@ export class IdentityController {
     this.router = Router()
       .post("/register", limitAuthAttempts, this.#register.bind(this))
       .post("/login", limitAuthAttempts, this.#login.bind(this))
+      .post("/logout", this.#logout.bind(this))
       .get("/me", this.requireAuthentication, this.#profile);
   }
 
   requireAuthentication(request, _response, next) {
+    request.user = this.#identity.authenticate(this.#readToken(request));
+    next();
+  }
+
+  #readToken(request) {
     const match = /^Bearer +([A-Za-z0-9_-]{43})$/iu.exec(request.get("authorization") ?? "");
     if (!match) throw new HttpError(401, "Se requiere un token de sesión.");
-    request.user = this.#identity.authenticate(match[1]);
-    next();
+    return match[1];
+  }
+
+  #logout(request, response) {
+    this.#identity.revoke(this.#readToken(request));
+    response.status(204).end();
   }
 
   async #register(request, response) {

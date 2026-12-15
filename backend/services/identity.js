@@ -69,6 +69,10 @@ export class IdentityService {
     return user;
   }
 
+  revoke(token) {
+    this.#db.delete(sessions).where(eq(sessions.tokenHash, this.#hashToken(token))).run();
+  }
+
   #createSession(tx, userId) {
     const now = new Date();
     const token = randomBytes(32).toString("base64url");
