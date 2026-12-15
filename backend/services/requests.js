@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, getTableColumns } from "drizzle-orm";
-import { requestStatusHistory, serviceRequests, services } from "../db/schema.js";
+import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
+import { requestStatusHistory, serviceRequests, services, users } from "../db/schema.js";
 import { HttpError } from "../errors.js";
 
 const transitions = {
@@ -55,7 +55,7 @@ export class RequestService {
         changedAt: now,
       }).run();
 
-      return { ...request, providerId: service.providerId, serviceTitle: service.title };
+      return this.#findForParticipant(tx, actor, request.id);
     }, { behavior: "immediate" });
   }
 
@@ -106,6 +106,10 @@ export class RequestService {
       ...getTableColumns(serviceRequests),
       providerId: services.providerId,
       serviceTitle: services.title,
+      serviceCategory: services.category,
+      priceEstimate: services.priceEstimate,
+      requesterName: sql`(select ${users.fullName} from ${users} where ${users.id} = ${serviceRequests.requesterId})`.as("requester_name"),
+      providerName: sql`(select ${users.fullName} from ${users} where ${users.id} = ${services.providerId})`.as("provider_name"),
     }).from(serviceRequests).innerJoin(services, eq(services.id, serviceRequests.serviceId));
     return { query, participant };
   }

@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 
 class FixFlowRepository(private val dao: FixFlowDao) {
@@ -334,20 +335,15 @@ class FixFlowRepository(private val dao: FixFlowDao) {
         password: String,
         expectedRole: UserRole,
     ): Result<UserEntity> {
-        val trimmedEmail = email.trim().lowercase()
-        val existing = dao.getUserByEmail(trimmedEmail)
-            ?: return Result.failure(
-                IllegalArgumentException("No encontramos ninguna cuenta registrada con ese correo."),
-            )
-
-        if (existing.password != password) {
-            return Result.failure(
-                IllegalArgumentException("Contraseña incorrecta. Verifica tus datos e intenta nuevamente."),
-            )
+        // Llamada real al backend: POST /api/auth/login
+        val auth = try {
+            FixFlowApi.login(email.trim().lowercase(), password)
+        } catch (e: ApiException) {
+            return Result.failure(e)
         }
 
-        if (existing.role != expectedRole) {
-            val correctTab = existing.role.displayTitle
+        if (auth.user.role != expectedRole) {
+            val correctTab = auth.user.role.displayTitle
             return Result.failure(
                 IllegalArgumentException(
                     "Este correo pertenece a una cuenta de $correctTab. Selecciona la pestaña $correctTab para iniciar sesión.",
@@ -355,7 +351,7 @@ class FixFlowRepository(private val dao: FixFlowDao) {
             )
         }
 
-        return Result.success(existing)
+        return Result.success(storeSession(auth))
     }
 
     suspend fun register(
@@ -375,22 +371,109 @@ class FixFlowRepository(private val dao: FixFlowDao) {
         if (password.length < 6) {
             return Result.failure(IllegalArgumentException("La contraseña debe tener al menos 6 caracteres."))
         }
-        if (dao.getUserByEmail(trimmedEmail) != null) {
-            return Result.failure(IllegalArgumentException("Ya existe una cuenta registrada con ese correo."))
-        }
 
-        val formattedDate = SimpleDateFormat("dd 'de' MMMM 'de' yyyy", Locale("es", "DO")).format(Date())
-        val newUser = UserEntity(
-            id = "user_${UUID.randomUUID().toString().take(8)}",
-            fullName = trimmedName.take(120),
-            email = trimmedEmail,
-            password = password,
-            role = role,
-            registrationDateLabel = formattedDate,
+        // Llamada real al backend: POST /api/auth/register
+        val auth = try {
+            FixFlowApi.register(trimmedName.take(120), trimmedEmail, password, role)
+        } catch (e: ApiException) {
+            return Result.failure(e)
+        }
+        return Result.success(storeSession(auth))
+    }
+
+    /** Guarda el token del backend y deja una copia del usuario en Room (sin contraseña). */
+    private suspend fun storeSession(auth: ApiAuth): UserEntity {
+        FixFlowApi.token = auth.token
+        val user = UserEntity(
+            id = auth.user.id,
+            fullName = auth.user.fullName,
+            email = auth.user.email,
+            password = "",
+            role = auth.user.role,
+            registrationDateLabel = SimpleDateFormat("dd 'de' MMMM 'de' yyyy", Locale("es", "DO"))
+                .format(Date(isoToMillis(auth.user.createdAt))),
             isDemoAccount = false,
         )
-        dao.insertUser(newUser)
-        return Result.success(newUser)
+        dao.insertUsers(listOf(user))
+        return user
+    }
+
+    /**
+     * Descarga del backend los servicios (GET /api/services) y las solicitudes (GET /api/requests)
+     * y los guarda en Room, que sigue siendo la caché que alimenta las pantallas.
+     */
+    suspend fun syncFromServer(user: UserEntity) {
+        val remoteServices = LinkedHashMap<String, ApiService>()
+        FixFlowApi.listServices().forEach { remoteServices[it.id] = it }
+        if (user.role == UserRole.SERVICE_PROVIDER) {
+            FixFlowApi.listMyServices().forEach { remoteServices[it.id] = it }
+        }
+        val services = remoteServices.values.map { mapService(it) }
+        dao.insertServices(services)
+        dao.deleteServicesNotIn(services.map { it.id })
+
+        FixFlowApi.listRequests().forEach { remote ->
+            dao.upsertRequest(mapRequest(remote, dao.getRequestById(remote.id)))
+        }
+    }
+
+    private fun isoToMillis(iso: String): Long = runCatching {
+        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .parse(iso)!!.time
+    }.getOrDefault(System.currentTimeMillis())
+
+    private fun mapService(remote: ApiService) = ServiceEntity(
+        id = remote.id,
+        title = remote.title,
+        description = remote.description,
+        category = remote.category,
+        providerId = remote.providerId,
+        providerName = remote.providerName.split(" ").take(2).joinToString(" "),
+        imageUrl = FixFlowCatalogDefaults.categoryImagePresets[remote.category]
+            ?: FixFlowCatalogDefaults.categoryImagePresets.values.first(),
+        priceEstimate = remote.priceEstimate,
+        durationEstimate = remote.durationEstimate,
+        isActive = remote.isActive,
+        createdAt = isoToMillis(remote.createdAt),
+    )
+
+    private fun encodeDescription(notes: String, address: String): String {
+        val cleanNotes = notes.trim().ifEmpty { "Solicitud de servicio técnico." }
+        val cleanAddress = address.trim().ifEmpty { "Dirección registrada" }
+        return "$cleanNotes\nDirección: $cleanAddress"
+    }
+
+    private fun mapRequest(remote: ApiRequest, existing: ServiceRequestEntity?): ServiceRequestEntity {
+        val parts = remote.description.split("\nDirección: ", limit = 2)
+        val paymentStatus = when {
+            existing == null ->
+                if (remote.status == RequestStatus.COMPLETED) PaymentStatus.PENDING_PAYMENT else PaymentStatus.NOT_DUE
+            existing.paymentStatus == PaymentStatus.NOT_DUE && remote.status == RequestStatus.COMPLETED ->
+                PaymentStatus.PENDING_PAYMENT
+            else -> existing.paymentStatus
+        }
+        return ServiceRequestEntity(
+            id = remote.id,
+            serviceId = remote.serviceId,
+            serviceTitle = remote.serviceTitle,
+            serviceCategory = remote.serviceCategory,
+            requesterId = remote.requesterId,
+            requesterName = remote.requesterName.split(" ").take(2).joinToString(" "),
+            providerId = remote.providerId,
+            providerName = remote.providerName.split(" ").take(2).joinToString(" "),
+            status = remote.status,
+            dateLabel = SimpleDateFormat("dd MMM yyyy", Locale("es", "DO"))
+                .format(Date(isoToMillis(remote.createdAt))).replace(".", ""),
+            address = parts.getOrNull(1)?.trim().orEmpty().ifEmpty { "Dirección registrada" },
+            notes = parts[0].trim().ifEmpty { "Solicitud de servicio técnico." },
+            amountLabel = remote.priceEstimate,
+            paymentStatus = paymentStatus,
+            paymentMethod = existing?.paymentMethod ?: "",
+            paymentReference = existing?.paymentReference ?: "",
+            createdAt = isoToMillis(remote.createdAt),
+            updatedAt = isoToMillis(remote.updatedAt),
+        )
     }
 
     fun observeActiveServices(): Flow<List<ServiceEntity>> = dao.observeActiveServices()
@@ -438,18 +521,26 @@ class FixFlowRepository(private val dao: FixFlowDao) {
             ?: existing?.imageUrl
             ?: FixFlowCatalogDefaults.categoryImagePresets[category]
             ?: FixFlowCatalogDefaults.categoryImagePresets.values.first()
+        val cleanPrice = priceEstimate.trim().ifEmpty { "RD$ 1,500" }
+        val cleanDuration = durationEstimate.trim().ifEmpty { "1 - 2 horas" }
+        // Llamada real al backend: POST /api/services (nuevo) o PATCH /api/services/:id (edición)
+        val remote = if (existing == null) {
+            FixFlowApi.publishService(title.trim(), description.trim(), category, cleanPrice, cleanDuration)
+        } else {
+            FixFlowApi.editService(existing.id, title.trim(), description.trim(), category, cleanPrice, cleanDuration)
+        }
         val service = ServiceEntity(
-            id = existing?.id ?: "svc_${UUID.randomUUID().toString().take(8)}",
-            title = title.trim(),
-            description = description.trim(),
-            category = category,
+            id = remote.id,
+            title = remote.title,
+            description = remote.description,
+            category = remote.category,
             providerId = provider.id,
             providerName = provider.firstAndLastName,
             imageUrl = resolvedImage,
-            priceEstimate = priceEstimate.trim().ifEmpty { "RD$ 1,500" },
-            durationEstimate = durationEstimate.trim().ifEmpty { "1 - 2 horas" },
-            isActive = existing?.isActive ?: true,
-            createdAt = existing?.createdAt ?: System.currentTimeMillis(),
+            priceEstimate = remote.priceEstimate,
+            durationEstimate = remote.durationEstimate,
+            isActive = remote.isActive,
+            createdAt = isoToMillis(remote.createdAt),
         )
         dao.upsertService(service)
         val notification = if (existing == null) {
@@ -469,7 +560,9 @@ class FixFlowRepository(private val dao: FixFlowDao) {
     }
 
     suspend fun toggleServiceActive(service: ServiceEntity) {
-        dao.updateService(service.copy(isActive = !service.isActive))
+        // Llamada real al backend: PATCH /api/services/:id
+        val remote = FixFlowApi.editService(service.id, isActive = !service.isActive)
+        dao.updateService(service.copy(isActive = remote.isActive))
     }
 
     fun observeRequesterRequests(requesterId: String): Flow<List<ServiceRequestEntity>> =
@@ -496,28 +589,9 @@ class FixFlowRepository(private val dao: FixFlowDao) {
         address: String,
         notes: String,
     ): Pair<ServiceRequestEntity, NotificationEntity> {
-        val dateLabel = SimpleDateFormat("dd MMM yyyy", Locale("es", "DO"))
-            .format(Date())
-            .replace(".", "")
-        val now = System.currentTimeMillis()
-        val request = ServiceRequestEntity(
-            id = "req_${UUID.randomUUID().toString().take(8)}",
-            serviceId = service.id,
-            serviceTitle = service.title,
-            serviceCategory = service.category,
-            requesterId = requester.id,
-            requesterName = requester.firstAndLastName,
-            providerId = service.providerId,
-            providerName = service.providerName,
-            status = RequestStatus.PENDING,
-            dateLabel = dateLabel,
-            address = address.trim().ifEmpty { "Dirección registrada" },
-            notes = notes.trim().ifEmpty { "Solicitud de servicio técnico." },
-            amountLabel = service.priceEstimate,
-            paymentStatus = PaymentStatus.NOT_DUE,
-            createdAt = now,
-            updatedAt = now,
-        )
+        // Llamada real al backend: POST /api/requests
+        val remote = FixFlowApi.createRequest(service.id, encodeDescription(notes, address))
+        val request = mapRequest(remote, null)
         dao.upsertRequest(request)
 
         val notification = buildNotification(
@@ -534,6 +608,17 @@ class FixFlowRepository(private val dao: FixFlowDao) {
     }
 
     suspend fun updateRequestStatus(requestId: String, newStatus: RequestStatus): NotificationEntity? {
+        // Llamada real al backend: PATCH /api/requests/:id/status
+        val action = when (newStatus) {
+            RequestStatus.ACCEPTED -> "accept"
+            RequestStatus.REJECTED -> "reject"
+            RequestStatus.CANCELLED -> "cancel"
+            RequestStatus.IN_PROGRESS -> "start"
+            RequestStatus.COMPLETED -> "complete"
+            RequestStatus.PENDING -> null
+        }
+        if (action != null) FixFlowApi.changeRequestStatus(requestId, action)
+
         val existing = dao.getRequestById(requestId)
         val nextPaymentStatus = if (newStatus == RequestStatus.COMPLETED) {
             PaymentStatus.PENDING_PAYMENT

@@ -47,6 +47,9 @@ interface FixFlowDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertServices(services: List<ServiceEntity>)
 
+    @Query("DELETE FROM services WHERE id NOT IN (:keepIds)")
+    suspend fun deleteServicesNotIn(keepIds: List<String>)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertService(service: ServiceEntity)
 
